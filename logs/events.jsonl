@@ -1,1 +1,4 @@
-
+{"timestamp":"2026-12-25T12:00:00+00:00","event":"connection","source_ip":"127.0.0.1"}
+{"timestamp":"2026-12-25T12:00:01+00:00","event":"login_attempt","source_ip":"127.0.0.1","username":"guest","password_submitted":true}
+{"timestamp":"2026-12-25T12:00:02+00:00","event":"shell_opened","source_ip":"127.0.0.1","username":"guest"}
+{"timestamp":"2026-12-25T12:00:03+00:00","event":"command","source_ip":"127.0.0.1","username":"guest","command":"whoami"}
