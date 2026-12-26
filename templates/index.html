@@ -187,6 +187,81 @@
         <p class="empty">No activity recorded yet.</p>
         {% endif %}
     </div>
+<!-- Phase 4: Security Alerts -->
 
+<div class="section alert-section">
+
+    <h2>🚨 Security Alerts</h2>
+
+    <h3>Alerts by Severity</h3>
+
+    {% if alert_stats.severity_counts %}
+
+    <table>
+        <tr>
+            <th>Severity</th>
+            <th>Count</th>
+        </tr>
+
+        {% for severity, count in alert_stats.severity_counts.items() %}
+        <tr>
+            <td class="severity-{{ severity }}">
+                {{ severity | upper }}
+            </td>
+            <td>{{ count }}</td>
+        </tr>
+        {% endfor %}
+    </table>
+
+    {% else %}
+
+    <p class="empty">No security alerts detected yet.</p>
+
+    {% endif %}
+
+</div>
+
+
+<div class="section alert-section">
+
+    <h2>Recent Security Alerts</h2>
+
+    {% if alert_stats.recent_alerts %}
+
+    <table>
+        <tr>
+            <th>Timestamp</th>
+            <th>Severity</th>
+            <th>Alert Type</th>
+            <th>Source IP</th>
+            <th>Details</th>
+        </tr>
+
+        {% for alert in alert_stats.recent_alerts %}
+
+        <tr>
+            <td>{{ alert.get("timestamp", "-") }}</td>
+
+            <td class="severity-{{ alert.get('severity', 'low') }}">
+                {{ alert.get("severity", "unknown") | upper }}
+            </td>
+
+            <td>{{ alert.get("alert_type", "-") }}</td>
+
+            <td>{{ alert.get("source_ip", "-") }}</td>
+
+            <td>{{ alert.get("details", "-") }}</td>
+        </tr>
+
+        {% endfor %}
+    </table>
+
+    {% else %}
+
+    <p class="empty">No alerts recorded yet.</p>
+
+    {% endif %}
+
+</div>
 </body>
 </html>
