@@ -1,12 +1,15 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>TinySSHTrap Dashboard</title>
+    <title>TinySSHTrap | Security Monitoring Dashboard</title>
 
     <style>
+        * {
+            box-sizing: border-box;
+        }
+
         body {
             margin: 0;
             padding: 25px;
@@ -17,6 +20,15 @@
 
         h1 {
             color: #38bdf8;
+            margin-bottom: 8px;
+        }
+
+        h2 {
+            margin-top: 0;
+        }
+
+        .subtitle {
+            color: #9ca3af;
         }
 
         .cards {
@@ -30,11 +42,22 @@
             background: #1f2937;
             padding: 22px;
             border-radius: 12px;
+            border: 1px solid #374151;
+        }
+
+        .card h3 {
+            font-size: 16px;
+            margin-top: 0;
         }
 
         .number {
             font-size: 32px;
             color: #38bdf8;
+            margin-top: 15px;
+        }
+
+        .alert-number {
+            color: #f87171;
         }
 
         .section {
@@ -43,6 +66,7 @@
             margin-top: 20px;
             border-radius: 12px;
             overflow-x: auto;
+            border: 1px solid #374151;
         }
 
         table {
@@ -54,53 +78,88 @@
             padding: 12px;
             text-align: left;
             border-bottom: 1px solid #374151;
+            overflow-wrap: anywhere;
         }
 
         th {
             color: #38bdf8;
         }
 
+        tr:hover {
+            background: #273449;
+        }
+
         .empty {
             color: #9ca3af;
         }
-         /* Phase 4: Security Alerts */
 
-.alert-number {
-    color: #f87171;
-}
+        .severity-high {
+            color: #f87171;
+            font-weight: bold;
+        }
 
-.severity-high {
-    color: #ef4444;
-    font-weight: bold;
-}
+        .severity-medium {
+            color: #fbbf24;
+            font-weight: bold;
+        }
 
-.severity-medium {
-    color: #f59e0b;
-    font-weight: bold;
-}
+        .severity-low {
+            color: #4ade80;
+            font-weight: bold;
+        }
 
-.severity-low {
-    color: #22c55e;
-    font-weight: bold;
-}
+        .severity-unknown {
+            color: #9ca3af;
+        }
 
-.alert-section {
-    border: 1px solid #374151;
-}
+        .alert-section {
+            border-left: 4px solid #f87171;
+        }
 
-.alert-badge {
-    display: inline-block;
-    padding: 5px 10px;
-    border-radius: 6px;
-    background: #374151;
-}
+        .badge {
+            display: inline-block;
+            padding: 5px 10px;
+            border-radius: 6px;
+            background: #374151;
+            font-size: 13px;
+        }
+
+        .footer {
+            text-align: center;
+            color: #9ca3af;
+            margin-top: 35px;
+            font-size: 13px;
+        }
+
+        @media (max-width: 600px) {
+            body {
+                padding: 12px;
+            }
+
+            .cards {
+                grid-template-columns: 1fr;
+            }
+
+            .section {
+                padding: 14px;
+            }
+
+            th, td {
+                padding: 8px;
+                font-size: 13px;
+            }
+        }
     </style>
 </head>
 
 <body>
 
     <h1>🛡️ TinySSHTrap</h1>
-    <p>SSH Honeypot Monitoring Dashboard</p>
+    <p class="subtitle">
+        SSH Honeypot Monitoring & Threat Detection Dashboard
+    </p>
+
+    <!-- DASHBOARD STATISTICS -->
 
     <div class="cards">
 
@@ -119,186 +178,223 @@
         </div>
 
         <div class="card">
-            <h3>Unique Usernames</h3>
+            <h3>Tracked Usernames</h3>
             <div class="number">
                 {{ stats.top_usernames|length }}
             </div>
         </div>
 
         <div class="card">
-            <h3>Recorded Commands</h3>
+            <h3>Tracked Commands</h3>
             <div class="number">
                 {{ stats.top_commands|length }}
             </div>
         </div>
+
+        <!-- PHASE 4 ALERT CARD -->
+
         <div class="card">
-             <h3>🚨 Security Alerts</h3>
-             <div class="number alert-number">
-             {{ alert_stats.total_alerts }}
+            <h3>🚨 Security Alerts</h3>
+            <div class="number alert-number">
+                {{ alert_stats.total_alerts }}
             </div>
-         </div>
+        </div>
 
     </div>
+
+    <!-- USERNAME ACTIVITY -->
 
     <div class="section">
         <h2>Most Attempted Usernames</h2>
 
         {% if stats.top_usernames %}
         <table>
-            <tr><th>Username</th><th>Attempts</th></tr>
+            <thead>
+                <tr>
+                    <th>Username</th>
+                    <th>Attempts</th>
+                </tr>
+            </thead>
 
-            {% for username, count in stats.top_usernames %}
-            <tr>
-                <td>{{ username }}</td>
-                <td>{{ count }}</td>
-            </tr>
-            {% endfor %}
+            <tbody>
+                {% for username, count in stats.top_usernames %}
+                <tr>
+                    <td>{{ username }}</td>
+                    <td>{{ count }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
         </table>
         {% else %}
         <p class="empty">No username data available yet.</p>
         {% endif %}
     </div>
 
+    <!-- COMMAND ACTIVITY -->
+
     <div class="section">
         <h2>Most Frequently Entered Commands</h2>
 
         {% if stats.top_commands %}
         <table>
-            <tr><th>Command</th><th>Count</th></tr>
+            <thead>
+                <tr>
+                    <th>Command</th>
+                    <th>Count</th>
+                </tr>
+            </thead>
 
-            {% for command, count in stats.top_commands %}
-            <tr>
-                <td>{{ command }}</td>
-                <td>{{ count }}</td>
-            </tr>
-            {% endfor %}
+            <tbody>
+                {% for command, count in stats.top_commands %}
+                <tr>
+                    <td>{{ command }}</td>
+                    <td>{{ count }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
         </table>
         {% else %}
         <p class="empty">No command data available yet.</p>
         {% endif %}
     </div>
 
+    <!-- ACTIVITY TIMELINE -->
+
     <div class="section">
         <h2>Activity Timeline</h2>
 
         {% if stats.timeline %}
         <table>
-            <tr><th>Hour</th><th>Events</th></tr>
+            <thead>
+                <tr>
+                    <th>Hour</th>
+                    <th>Events</th>
+                </tr>
+            </thead>
 
-            {% for hour, count in stats.timeline %}
-            <tr>
-                <td>{{ hour }}</td>
-                <td>{{ count }}</td>
-            </tr>
-            {% endfor %}
+            <tbody>
+                {% for hour, count in stats.timeline %}
+                <tr>
+                    <td>{{ hour }}</td>
+                    <td>{{ count }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
         </table>
         {% else %}
         <p class="empty">No timeline data available yet.</p>
         {% endif %}
     </div>
 
+    <!-- RECENT VISITOR ACTIVITY -->
+
     <div class="section">
         <h2>Recent Visitor Activity</h2>
 
         {% if stats.recent_activity %}
         <table>
-            <tr>
-                <th>Timestamp</th>
-                <th>Event</th>
-                <th>Source IP</th>
-                <th>Username</th>
-                <th>Command</th>
-            </tr>
+            <thead>
+                <tr>
+                    <th>Timestamp</th>
+                    <th>Event</th>
+                    <th>Source IP</th>
+                    <th>Username</th>
+                    <th>Command</th>
+                </tr>
+            </thead>
 
-            {% for event in stats.recent_activity %}
-            <tr>
-                <td>{{ event.get("timestamp", "-") }}</td>
-                <td>{{ event.get("event", "-") }}</td>
-                <td>{{ event.get("source_ip", "-") }}</td>
-                <td>{{ event.get("username", "-") }}</td>
-                <td>{{ event.get("command", "-") }}</td>
-            </tr>
-            {% endfor %}
+            <tbody>
+                {% for event in stats.recent_activity %}
+                <tr>
+                    <td>{{ event.get("timestamp", "-") }}</td>
+                    <td>{{ event.get("event", "-") }}</td>
+                    <td>{{ event.get("source_ip", "-") }}</td>
+                    <td>{{ event.get("username", "-") }}</td>
+                    <td>{{ event.get("command", "-") }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
         </table>
         {% else %}
         <p class="empty">No activity recorded yet.</p>
         {% endif %}
     </div>
-<!-- Phase 4: Security Alerts -->
 
-<div class="section alert-section">
+    <!-- PHASE 4: ALERT SEVERITY -->
 
-    <h2>🚨 Security Alerts</h2>
+    <div class="section alert-section">
+        <h2>🚨 Security Alerts by Severity</h2>
 
-    <h3>Alerts by Severity</h3>
+        {% if alert_stats.severity_counts %}
+        <table>
+            <thead>
+                <tr>
+                    <th>Severity</th>
+                    <th>Alert Count</th>
+                </tr>
+            </thead>
 
-    {% if alert_stats.severity_counts %}
+            <tbody>
+                {% for severity, count in alert_stats.severity_counts.items() %}
+                <tr>
+                    <td class="severity-{{ severity|lower }}">
+                        {{ severity|upper }}
+                    </td>
+                    <td>{{ count }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <p class="empty">No security alerts detected yet.</p>
+        {% endif %}
+    </div>
 
-    <table>
-        <tr>
-            <th>Severity</th>
-            <th>Count</th>
-        </tr>
+    <!-- PHASE 4: RECENT SECURITY ALERTS -->
 
-        {% for severity, count in alert_stats.severity_counts.items() %}
-        <tr>
-            <td class="severity-{{ severity }}">
-                {{ severity | upper }}
-            </td>
-            <td>{{ count }}</td>
-        </tr>
-        {% endfor %}
-    </table>
+    <div class="section alert-section">
+        <h2>Recent Security Alerts</h2>
 
-    {% else %}
+        {% if alert_stats.recent_alerts %}
+        <table>
+            <thead>
+                <tr>
+                    <th>Timestamp</th>
+                    <th>Severity</th>
+                    <th>Alert Type</th>
+                    <th>Source IP</th>
+                    <th>Details</th>
+                </tr>
+            </thead>
 
-    <p class="empty">No security alerts detected yet.</p>
+            <tbody>
+                {% for alert in alert_stats.recent_alerts %}
+                <tr>
+                    <td>{{ alert.get("timestamp", "-") }}</td>
 
-    {% endif %}
+                    <td class="severity-{{ alert.get('severity', 'unknown')|lower }}">
+                        <span class="badge">
+                            {{ alert.get("severity", "unknown")|upper }}
+                        </span>
+                    </td>
 
-</div>
+                    <td>{{ alert.get("alert_type", "-") }}</td>
 
+                    <td>{{ alert.get("source_ip", "-") }}</td>
 
-<div class="section alert-section">
+                    <td>{{ alert.get("details", "-") }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <p class="empty">No security alerts recorded yet.</p>
+        {% endif %}
+    </div>
 
-    <h2>Recent Security Alerts</h2>
+    <div class="footer">
+        TinySSHTrap | Local SSH Honeypot & Security Monitoring Project
+    </div>
 
-    {% if alert_stats.recent_alerts %}
-
-    <table>
-        <tr>
-            <th>Timestamp</th>
-            <th>Severity</th>
-            <th>Alert Type</th>
-            <th>Source IP</th>
-            <th>Details</th>
-        </tr>
-
-        {% for alert in alert_stats.recent_alerts %}
-
-        <tr>
-            <td>{{ alert.get("timestamp", "-") }}</td>
-
-            <td class="severity-{{ alert.get('severity', 'low') }}">
-                {{ alert.get("severity", "unknown") | upper }}
-            </td>
-
-            <td>{{ alert.get("alert_type", "-") }}</td>
-
-            <td>{{ alert.get("source_ip", "-") }}</td>
-
-            <td>{{ alert.get("details", "-") }}</td>
-        </tr>
-
-        {% endfor %}
-    </table>
-
-    {% else %}
-
-    <p class="empty">No alerts recorded yet.</p>
-
-    {% endif %}
-
-</div>
 </body>
 </html>
