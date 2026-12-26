@@ -1,35 +1,50 @@
-
 from flask import Flask, render_template
 from collections import Counter
 from datetime import datetime
+from pathlib import Path
 import json
-import os
 
 app = Flask(__name__)
 
-LOG_FILE = "logs/events.jsonl"
+BASE_DIR = Path(__file__).resolve().parent
+
+LOG_FILE = BASE_DIR / "logs" / "events.jsonl"
+ALERT_FILE = BASE_DIR / "logs" / "alerts.jsonl"
 
 
-def load_events():
-    """Read honeypot events from the JSON Lines log file."""
-    events = []
+def read_jsonl(file_path):
+    """Read valid JSON objects from a JSONL file."""
+    records = []
 
-    if not os.path.exists(LOG_FILE):
-        return events
+    if not file_path.exists():
+        return records
 
     try:
-        with open(LOG_FILE, "r", encoding="utf-8") as file:
+        with file_path.open("r", encoding="utf-8") as file:
             for line in file:
                 try:
-                    event = json.loads(line.strip())
-                    if isinstance(event, dict):
-                        events.append(event)
+                    record = json.loads(line.strip())
+
+                    if isinstance(record, dict):
+                        records.append(record)
+
                 except json.JSONDecodeError:
                     continue
+
     except OSError:
         return []
 
-    return events
+    return records
+
+
+def load_events():
+    """Load SSH honeypot events."""
+    return read_jsonl(LOG_FILE)
+
+
+def load_alerts():
+    """Load Phase 4 security alerts."""
+    return read_jsonl(ALERT_FILE)
 
 
 def analyze_events(events):
@@ -68,13 +83,15 @@ def analyze_events(events):
                 dt = datetime.fromisoformat(
                     timestamp.replace("Z", "+00:00")
                 )
+
                 timeline[dt.strftime("%Y-%m-%d %H:00")] += 1
-            except (ValueError, TypeError):
+
+            except (ValueError, TypeError, AttributeError):
                 continue
 
     recent_activity = sorted(
         events,
-        key=lambda event: event.get("timestamp", ""),
+        key=lambda event: str(event.get("timestamp", "")),
         reverse=True
     )[:20]
 
@@ -88,14 +105,45 @@ def analyze_events(events):
     }
 
 
+def analyze_alerts(alerts):
+    """Calculate Phase 4 security alert statistics."""
+
+    severity_counts = Counter(
+        alert.get("severity", "unknown")
+        for alert in alerts
+    )
+
+    alert_types = Counter(
+        alert.get("alert_type", "unknown")
+        for alert in alerts
+    )
+
+    recent_alerts = sorted(
+        alerts,
+        key=lambda alert: str(alert.get("timestamp", "")),
+        reverse=True
+    )[:20]
+
+    return {
+        "total_alerts": len(alerts),
+        "severity_counts": severity_counts,
+        "alert_types": alert_types,
+        "recent_alerts": recent_alerts,
+    }
+
+
 @app.route("/")
 def dashboard():
     events = load_events()
+    alerts = load_alerts()
+
     stats = analyze_events(events)
+    alert_stats = analyze_alerts(alerts)
 
     return render_template(
         "index.html",
-        stats=stats
+        stats=stats,
+        alert_stats=alert_stats
     )
 
 
