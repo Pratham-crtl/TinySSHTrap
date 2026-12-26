@@ -134,7 +134,7 @@ def detect_suspicious_commands(events):
     return alerts
 
 
-def run_detection():
+def process_event(record):
     events = load_events()
     alerts = []
 
