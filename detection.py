@@ -180,6 +180,85 @@ def process_event(record):
             f"{alert['source_ip']}"
         )
 
+from collections import deque
+import threading
 
+recent_auth = defaultdict(deque)
+recent_connections = defaultdict(deque)
+
+detection_lock = threading.Lock()
+
+
+def process_event(record):
+    """Analyze one new honeypot event."""
+
+    event_type = record.get("event")
+    source_ip = record.get("source_ip", "unknown")
+
+    timestamp = parse_timestamp(record.get("timestamp"))
+
+    if timestamp is None:
+        return
+
+    new_alerts = []
+
+    with detection_lock:
+
+        if event_type == "login_attempt":
+
+            attempts = recent_auth[source_ip]
+            attempts.append(timestamp)
+
+            cutoff = timestamp - timedelta(seconds=WINDOW_SECONDS)
+
+            while attempts and attempts[0] < cutoff:
+                attempts.popleft()
+
+            if len(attempts) == AUTH_THRESHOLD:
+                new_alerts.append(
+                    create_alert(
+                        "repeated_authentication_attempts",
+                        "medium",
+                        source_ip,
+                        f"{len(attempts)} login attempts within "
+                        f"{WINDOW_SECONDS} seconds"
+                    )
+                )
+
+        elif event_type == "connection":
+
+            connections = recent_connections[source_ip]
+            connections.append(timestamp)
+
+            cutoff = timestamp - timedelta(seconds=WINDOW_SECONDS)
+
+            while connections and connections[0] < cutoff:
+                connections.popleft()
+
+            if len(connections) == CONNECTION_THRESHOLD:
+                new_alerts.append(
+                    create_alert(
+                        "high_connection_frequency",
+                        "medium",
+                        source_ip,
+                        f"{len(connections)} connections within "
+                        f"{WINDOW_SECONDS} seconds"
+                    )
+                )
+
+        elif event_type == "command":
+
+            new_alerts.extend(
+                detect_suspicious_commands([record])
+            )
+
+        if new_alerts:
+            os.makedirs("logs", exist_ok=True)
+
+            with open(ALERT_FILE, "a", encoding="utf-8") as file:
+                for alert in new_alerts:
+                    file.write(json.dumps(alert) + "\n")
+
+    return new_alerts
 if __name__ == "__main__":
     run_detection()
