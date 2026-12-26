@@ -43,7 +43,7 @@ def log_event(event, **details):
 
     # Phase 4: Automatically run threat detection
     try:
-        run_detection()
+       process_event(record)
 
     except Exception as error:
         print(f"[Detection Error] {error}")
