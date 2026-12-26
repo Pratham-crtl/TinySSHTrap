@@ -10,7 +10,11 @@
 <img width="620" height="375" alt="Screenshot 2026-12-26 000002" src="https://github.com/user-attachments/assets/4526b914-d98f-4f8b-95d8-99ac9face836" />
 
 ### Security Monitoring Dashboard
-<img width="1117" height="627" alt="Screenshot 2026-12-26 000141" src="https://github.com/user-attachments/assets/f192dadd-acc3-483c-8119-d7e35be9a474" />
+
+
+
+
+
 
 
 
